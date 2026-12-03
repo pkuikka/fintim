@@ -14,6 +14,7 @@ const val TIMER_TYPE_F1Q = 1
 const val TIMER_TYPE_F1B = 2
 // const val TIMER_TYPE_F1A = 3
 
+
 /**
  * Represents the complete set of timer configuration data.
  * The @Serializable annotation allows this class to be converted to/from JSON.
@@ -22,8 +23,8 @@ const val TIMER_TYPE_F1B = 2
 @Serializable
 @JsonIgnoreUnknownKeys
 data class TimerData(
-    // Timerin kentät on selitetty tämän tiedoston lopussa. Ne esitetään 256 ascii tauluna,
-    // mutta todellisuudessa kommunikaation läyttää 512 ascii taulua ja jotkin 1 bytem arvot on
+    // Timerin kentät on selitetty tämän tiedoston lopussa. Ne esitetään 256 ASCII tauluna,
+    // mutta todellisuudessa kommunikaation läyttää 512 ASCII taulua ja jotkin 1 bytem arvot on
     // luettava suoraan 512 taulusta
     val timerVersion: String = "1", // näyttäisi olevan aina sama
     val modelType: Int = TIMER_TYPE_F1Q, // F1Q = 1, 2 = F1B (ei oikeasti ole timerissa tallessa)
