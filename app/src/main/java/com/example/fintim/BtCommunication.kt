@@ -23,6 +23,8 @@ import android.widget.Toast
 import androidx.annotation.RequiresPermission
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.example.fintim.data.BATTERY_TYPE_2S
+import com.example.fintim.data.BATTERY_TYPE_3S
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -611,8 +613,8 @@ class BtCommunication(private val context: Context) {
 
     fun timerCommunication(
         packetToSend: ByteArray? = null,
-        batteryType: String,
-        s2Divisor: Double = 11.58,
+        batteryType: Int = BATTERY_TYPE_3S,
+        s2Divisor: Double = 13.58,
         onDataReceived: (packetBytes: ByteArray, batteryVoltage: Float) -> Unit,
         onConfirmationRequired: ((message: String, onConfirm: () -> Unit, onCancel: () -> Unit) -> Unit)? = null
     ) {
@@ -623,6 +625,12 @@ class BtCommunication(private val context: Context) {
             val asciiString = String(packetBytes, StandardCharsets.US_ASCII)
             val asciiIndex = index * 2
             return asciiString.substring(asciiIndex, asciiIndex + 4).toInt(16)
+        }
+
+        fun getInt16From2AsciiString(index: Int, packetBytes: ByteArray): Int {
+            val asciiString = String(packetBytes, StandardCharsets.US_ASCII)
+            val asciiIndex = index * 2
+            return asciiString.substring(asciiIndex, asciiIndex + 2).toInt(16)
         }
 
         if (btSerialInputStream == null || btSerialOutputStream == null) {
@@ -649,7 +657,10 @@ class BtCommunication(private val context: Context) {
                             Log.i(TAG, "Bytes available: $bytesAvailable, Buffer: $buffer")
 
                             // Hae timerin patterin jännite aina
-                            val batteryVoltage = readBatteryVoltage(batteryType, s2Divisor)
+                            val sourcePacket = packetToSend ?: packetBytes
+                            val rawBatteryType = getInt16From2AsciiString(11, sourcePacket)
+                            val targetBatteryType = if (rawBatteryType == BATTERY_TYPE_2S || rawBatteryType == BATTERY_TYPE_3S) rawBatteryType else batteryType
+                            val batteryVoltage = readBatteryVoltage(targetBatteryType, s2Divisor)
 
                             // Ilmoita lukemisen onnistuminen ja päivitä ruutu, jos lähetettävää dataa ei ole
                             if (packetToSend == null) {
@@ -788,7 +799,7 @@ class BtCommunication(private val context: Context) {
         return false
     }
 
-    private fun readBatteryVoltage(batteryType: String, s2Divisor: Double): Float {
+    private fun readBatteryVoltage(batteryType: Int, s2Divisor: Double): Float {
         btSerialOutputStream!!.write("B".toByteArray())
         btSerialOutputStream!!.flush()
 
@@ -811,8 +822,8 @@ class BtCommunication(private val context: Context) {
             // We need the numeric value of that byte, not its string representation.
             val rawValue = batteryVoltageBuffer[0].toInt() and 0xFF
             val batteryVoltage: Float = when (batteryType) {
-                "S3" -> (rawValue.toDouble() / 16.58).toFloat()
-                "S2" -> (rawValue.toDouble() / s2Divisor).toFloat()
+                BATTERY_TYPE_3S -> (rawValue.toDouble() / 16.58).toFloat()
+                BATTERY_TYPE_2S -> (rawValue.toDouble() / s2Divisor).toFloat()
                 else -> -1F
             }
 

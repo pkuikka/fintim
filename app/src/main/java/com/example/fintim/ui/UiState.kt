@@ -21,5 +21,5 @@ data class UiState(
     var displaySwipeDistance: Float = 600F,
 
     // Temporary variables
-    val tempS2BatteryVoltageDivisor: Double = 11.58,
+    val tempS2BatteryVoltageDivisor: Double = 13.58,
 )

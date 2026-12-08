@@ -2,8 +2,17 @@ package com.example.fintim.data
 
 import android.util.Log
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonIgnoreUnknownKeys
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import java.nio.charset.StandardCharsets
 import kotlin.Int
 
@@ -12,7 +21,35 @@ const val MAX_DATA_SETS = 10
 const val MAX_TIME_TENTHS_LIMIT = 25
 const val TIMER_TYPE_F1Q = 1
 const val TIMER_TYPE_F1B = 2
-// const val TIMER_TYPE_F1A = 3
+const val TIMER_TYPE_F1A = 3
+
+const val BATTERY_TYPE_2S = 2
+const val BATTERY_TYPE_3S = 3
+
+object BatteryTypeSerializer : KSerializer<Int> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("BatteryType", PrimitiveKind.INT)
+
+    override fun deserialize(decoder: Decoder): Int {
+        val jsonDecoder = decoder as? JsonDecoder
+        if (jsonDecoder != null) {
+            val element = jsonDecoder.decodeJsonElement()
+            return if (element.jsonPrimitive.isString) {
+                when (element.jsonPrimitive.content) {
+                    "S2" -> BATTERY_TYPE_2S
+                    "S3" -> BATTERY_TYPE_3S
+                    else -> element.jsonPrimitive.content.toIntOrNull() ?: BATTERY_TYPE_3S
+                }
+            } else {
+                element.jsonPrimitive.intOrNull ?: BATTERY_TYPE_3S
+            }
+        }
+        return decoder.decodeInt()
+    }
+
+    override fun serialize(encoder: Encoder, value: Int) {
+        encoder.encodeInt(value)
+    }
+}
 
 
 /**
@@ -27,9 +64,14 @@ data class TimerData(
     // mutta todellisuudessa kommunikaation läyttää 512 ASCII taulua ja jotkin 1 bytem arvot on
     // luettava suoraan 512 taulusta
     val timerVersion: String = "1", // näyttäisi olevan aina sama
-    val modelType: Int = TIMER_TYPE_F1Q, // F1Q = 1, 2 = F1B (ei oikeasti ole timerissa tallessa)
+    val modelType: Int = TIMER_TYPE_F1Q, // F1Q = 1, F1B = 2, F1A = 3
     val modelId: Int = 0,
     val modelSet: Int = 0,
+
+    // patterin jännite joka tulee omalla kutsulla
+    val batteryVoltage: Float = 0f,
+    @Serializable(with = BatteryTypeSerializer::class)
+    val batteryType: Int = BATTERY_TYPE_3S, // 2 = S2, 3 = S3
 
     // timer näytön pääarvot, 2 + 16 riviä
     val timeValues: List<Double> = List(MAX_TIMER_DATA_ROWS) { it.toDouble() },
@@ -54,9 +96,6 @@ data class TimerData(
     val propStopServo5Stop: Int = 127,
     val flashEnabled: Int = 0,
 
-    // patterin jännite joka tulee omalla kutsulla
-    val batteryVoltage: Float = 0f,
-
     // alkuperäinen timeristä luettu 512 ascii data, käytetään "write" ooeraation pohjanana aina
     val dataAs512Ascii: String = "",
 
@@ -75,7 +114,6 @@ data class TimerData(
     val row2Label: String = "Start",
 
     val comments: String = "",
-    val batteryType: String = "S3",
 
     val setNames: List<String> = List(MAX_DATA_SETS) { "" },
     val setTimeValues: List<List<Double>> = List(MAX_DATA_SETS) { List(MAX_TIMER_DATA_ROWS) { it.toDouble() * 2.0 } },
@@ -137,10 +175,11 @@ data class TimerData(
             // päivitä kaikki timerDatan kentät timeristä tulevilla arvoilla
             val timerData = TimerData(
                 timerVersion = getInt16From4AsciiString(0).toString(),
-                modelType = TIMER_TYPE_F1Q, // kova koodattu vain Q tuki
+                modelType = getInt16From2AsciiString(1).let { if (it == TIMER_TYPE_F1Q || it == TIMER_TYPE_F1B || it == TIMER_TYPE_F1A) it else TIMER_TYPE_F1Q },
                 modelId = getInt16From4AsciiString(13),
                 modelName = getInt16From4AsciiString(13).toString(),  // laitetaan ID aina nimeksi
-                modelSet = 1,
+                modelSet = getInt16From2AsciiString(12).let { if (it in 0..9) it else 0 },
+                batteryType = getInt16From2AsciiString(11).let { if (it == BATTERY_TYPE_2S || it == BATTERY_TYPE_3S) it else BATTERY_TYPE_3S },
 
                 numberOfDataRows = minOf(getFirstRowWithD(), MAX_TIMER_DATA_ROWS),
 
@@ -282,7 +321,10 @@ data class TimerData(
         // Laita luettu merkkijono pohjaksi kirjoitettavalle tiedolle
         packet = dataAs512Ascii.toByteArray(Charsets.US_ASCII)
 
+        set2toAscii(1, if (modelType == TIMER_TYPE_F1Q || modelType == TIMER_TYPE_F1B || modelType == TIMER_TYPE_F1A) modelType else TIMER_TYPE_F1Q)
         set4toAscii(13, modelId)
+        set2toAscii(12, if (modelSet in 0..9) modelSet else 0)
+        set2toAscii(11, if (batteryType == BATTERY_TYPE_2S || batteryType == BATTERY_TYPE_3S) batteryType else BATTERY_TYPE_3S)
 
         set1toAscii(4, servoReversed[0])
         set1toAscii(5, servoReversed[1])
@@ -356,8 +398,8 @@ data class TimerDataSetsWrapper(
 // arvoksi hävittää tietos
 
     ;Muut
-    ;	        equ		0x100	0	;Timeri-ohjelma				Ei käytössä
-    ;	        equ		0x101	1	;Timeri-ohjelman versio				Ei käytössä
+    ;	        equ		0x100	0	;Timerin version
+    ;	        equ		0x101	1	;Timerin tyyppi 1 = F1Q, 2 = F1B ja 3 = F1A
     S1S2KaTs	equ		0x102	2	;Serv1/Serv2 käännetty toimisuunta
     S3S4KaTs	equ		0x103	3	;Serv3/Serv4 käännetty toimisuunta
     S5VaKaTs	equ		0x104	4	;Serv5/Vara  käännetty toimisuunta
@@ -367,8 +409,8 @@ data class TimerDataSetsWrapper(
     BatLeVa	    equ		0x108	8	;Battery-/Lentovalo valittu (flash Android versiossa)
     Var1Var2	equ		0x109	9	;Varalla1/Varalla2 valittu
     Var3Var4	equ		0x10A	10	;Varalla3/Varalla4 valittu
-    ;       	equ		0x10B	11	;
-    ;       	equ		0x10C	12	;
+    ;       	equ		0x10B	11	;Akun tyyppi 2 = S2, 3 = S3
+    ;       	equ		0x10C	12	;tallennetaan ohjelman set ID (ei käytetä timerissä)
     ;	        equ		0x10D	13	;tallennetaan koneen ID (ei käytetä timerissä)
 
     ;Ympyrähinausviive 0x00...0x06 (0...6s)
@@ -449,6 +491,8 @@ data class TimerDataSetsWrapper(
     Serv4As1H	equ		0x166	102	;
     Serv4As1L	equ		0x167	103	;
     Serv1As2H	equ		0x168	104	;Asennot 2
+        ...
+    Koneen nimi	equ		0x169-0x1D8	191 - 215	; Rivit 13-15 käytetään koneen nimeen
         ...
     Serv1As16H	equ		0x1D8	216	;Asennot 16
     Serv1As16L	equ		0x1D9	217	;

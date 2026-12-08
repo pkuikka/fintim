@@ -57,8 +57,6 @@ class UiViewModel(
     private val Context.dataStore by preferencesDataStore(name = "settings")
     private fun getCommentKey(modelName: String) =
         stringPreferencesKey("comment_$modelName")
-    private fun getBatteryTypeKey(modelName: String) =
-        stringPreferencesKey("battery_type_$modelName")
     private fun getSetsKey(modelName: String) =
         stringPreferencesKey("sets_data_$modelName")
 
@@ -217,37 +215,7 @@ class UiViewModel(
         }
     }
 
-    fun loadBatteryTypeForModel(modelName: String) {
-        viewModelScope.launch {
-            applicationContext.dataStore.data
-                .map { preferences ->
-                    preferences[getBatteryTypeKey(modelName)] ?: "S3"
-                }
-                .collect { storedBatteryType ->
-                    _uiState.update { currentState ->
-                        currentState.copy(
-                            timerData = currentState.timerData.copy(batteryType = storedBatteryType)
-                        )
-                    }
-                }
-        }
-    }
 
-    fun saveBatteryTypeForModel(modelName: String, batteryType: String) {
-        viewModelScope.launch {
-            applicationContext.dataStore.edit { preferences ->
-                preferences[getBatteryTypeKey(modelName)] = batteryType
-            }
-        }
-    }
-
-    fun deleteBatteryTypeForModel(modelName: String) {
-        viewModelScope.launch {
-            applicationContext.dataStore.edit { preferences ->
-                preferences.remove(getBatteryTypeKey(modelName))
-            }
-        }
-    }
 
     fun loadSetsForModel(modelName: String) {
         viewModelScope.launch {
@@ -456,7 +424,6 @@ class UiViewModel(
                 _uiState.update { it.copy(timerData = loadedTimerData.copy(batteryVoltage = 0f)) }
 
                 loadCommentForModel(loadedTimerData.modelName)
-                loadBatteryTypeForModel(loadedTimerData.modelName)
                 loadSetsForModel(loadedTimerData.modelName)
 
                 Log.i("UiViewModel", "File loaded: $filename")
@@ -491,7 +458,6 @@ class UiViewModel(
             }
 
             saveCommentForModel(currentTimerData.modelName, currentTimerData.comments)
-            saveBatteryTypeForModel(currentTimerData.modelName, currentTimerData.batteryType)
             saveSetsForModel(currentTimerData.modelName, currentTimerData)
 
             Log.i("UiViewModel", "Successfully saved file to $filename")
@@ -518,7 +484,6 @@ class UiViewModel(
                     val deleted = file.delete()
                     if (deleted) {
                         deleteCommentForModel(filename)
-                        deleteBatteryTypeForModel(filename)
                         deleteSetsForModel(filename)
                         Log.i("UiViewModel", "File deleted: $filename")
                         android.os.Handler(Looper.getMainLooper()).post {
@@ -605,7 +570,6 @@ class UiViewModel(
 
                     _uiState.update { it.copy(timerData = loadedTimerData) }
                     loadCommentForModel(loadedTimerData.modelName)
-                    loadBatteryTypeForModel(loadedTimerData.modelName)
                     loadSetsForModel(loadedTimerData.modelName)
 
                     Log.i("UiViewModel", "File imported successfully from URI: $uri")

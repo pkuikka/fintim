@@ -33,6 +33,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.fintim.data.BATTERY_TYPE_2S
+import com.example.fintim.data.BATTERY_TYPE_3S
 import com.example.fintim.R
 import com.example.fintim.data.MAX_DATA_SETS
 import com.example.fintim.data.TimerData
@@ -89,7 +91,7 @@ fun SettingsScreen(
                 modifier = Modifier.width(90.dp)
             ) {
                 OutlinedTextField(
-                    value = uiState.timerData.batteryType,
+                    value = if (uiState.timerData.batteryType == BATTERY_TYPE_2S) "2S" else "3S",
                     onValueChange = {},
                     readOnly = true,
                     textStyle = typography.bodySmall,
@@ -107,16 +109,16 @@ fun SettingsScreen(
                     expanded = isExpanded,
                     onDismissRequest = { isExpanded = false }
                 ) {
-                    listOf("S2", "S3").forEach { option ->
+                    listOf("2S" to BATTERY_TYPE_2S, "3S" to BATTERY_TYPE_3S).forEach { (label, optionVal) ->
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    text = option,
+                                    text = label,
                                     style = typography.bodySmall
                                 )
                             },
                             onClick = {
-                                onUpdateTimerData { copy(batteryType = option) }
+                                onUpdateTimerData { copy(batteryType = optionVal) }
                                 isExpanded = false
                             }
                         )
@@ -132,9 +134,9 @@ fun SettingsScreen(
         ) {
 
             //Temporary S2 voltage divisor
-            if (uiState.timerData.batteryType == "S2") {
+            if (uiState.timerData.batteryType == BATTERY_TYPE_2S) {
                 Text(
-                    text = "S2 voltage divisor",
+                    text = "2S voltage divisor",
                     style = typography.bodyMedium
                 )
                 CommonField(
@@ -145,7 +147,7 @@ fun SettingsScreen(
                     }
                 )
                 Text(
-                    text = "gives ${String.format(Locale.US, "%.3f", uiState.timerData.batteryVoltage / uiState.tempS2BatteryVoltageDivisor)}V",
+                    text = "gives ${String.format(Locale.US, "%.3f", uiState.timerData.batteryVoltage)}V",
                     style = typography.bodyMedium
                 )
             }
