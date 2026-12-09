@@ -136,7 +136,7 @@ data class TimerData(
             // Varmista, että data on 512 kokoinen
             require(packetBytes.size == 512) { "Packet must be 512 bytes long." }
 
-            // Muuta ascii / latin1 muotoon
+            // Muuta ascii / Latin1 muotoon
             val asciiString = String(packetBytes, Charsets.ISO_8859_1)
             Log.i("UiViewModel", "Ascii 512 data: $asciiString")
 
@@ -173,9 +173,9 @@ data class TimerData(
 
             // päivitä kaikki timerDatan kentät timeristä tulevilla arvoilla
             val timerData = TimerData(
-                timerVersion = getInt16From4AsciiString(0).toString(),
-                modelType = getInt16From2AsciiString(1).let { if (it == TIMER_TYPE_F1Q || it == TIMER_TYPE_F1B || it == TIMER_TYPE_F1A) it else TIMER_TYPE_F1Q },
-                modelId = getInt16From4AsciiString(13),
+                timerVersion = getInt16From1AsciiString(0).let { if (it == 0) 1 else it }.toString(),
+                modelType = getInt16From1AsciiString(1).let { if (it == TIMER_TYPE_F1Q || it == TIMER_TYPE_F1B || it == TIMER_TYPE_F1A) it else TIMER_TYPE_F1Q },
+                modelId = getInt16From2AsciiString(13),
                 modelName = run {
                     val modelNameBytes = (191..215).map { i ->
                         val asciiIndex = i * 2
@@ -327,8 +327,11 @@ data class TimerData(
         // Laita luettu merkkijono pohjaksi kirjoitettavalle tiedolle
         packet = dataAs512Ascii.toByteArray(Charsets.US_ASCII)
 
-        set2toAscii(1, if (modelType == TIMER_TYPE_F1Q || modelType == TIMER_TYPE_F1B || modelType == TIMER_TYPE_F1A) modelType else TIMER_TYPE_F1Q)
-        set4toAscii(13, modelId)
+        val versionInt = timerVersion.toIntOrNull() ?: 1
+        set1toAscii(0, versionInt)
+        set1toAscii(1, if (modelType == TIMER_TYPE_F1Q || modelType == TIMER_TYPE_F1B || modelType == TIMER_TYPE_F1A) modelType else TIMER_TYPE_F1Q)
+
+        set2toAscii(13, modelId)
         set2toAscii(12, if (modelSet in 0..9) modelSet else 0)
         set2toAscii(11, if (batteryType == BATTERY_TYPE_2S || batteryType == BATTERY_TYPE_3S) batteryType else BATTERY_TYPE_3S)
 

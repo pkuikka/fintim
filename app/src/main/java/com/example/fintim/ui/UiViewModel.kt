@@ -153,9 +153,12 @@ class UiViewModel(
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     fun write() {
+        val isBle = btCommunication.isBleDevice(uiState.value.selectedBtDevice)
+        val targetVersion = if (isBle) "2" else "1"
+
         // Update write timestamp before writing it to timer
         val newTimeStamp = SimpleDateFormat("yyMMddHHmm", Locale.US).format(Date())
-        updateTimerData { copy(writeTimeStamp = newTimeStamp) }
+        updateTimerData { copy(writeTimeStamp = newTimeStamp, timerVersion = targetVersion) }
 
         // Take timer data only after updating the write time
         val currentTimerData = _uiState.value.timerData

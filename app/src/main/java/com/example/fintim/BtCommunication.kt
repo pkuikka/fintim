@@ -73,7 +73,7 @@ class BtCommunication(private val context: Context) {
     private val permissionRequestCode = 1001
 
     // Check if device is a BLE timer (FT100 through FT110)
-    private fun isBleDevice(deviceName: String): Boolean {
+    fun isBleDevice(deviceName: String): Boolean {
         val regex = Regex("FT(10[0-9]|110)", RegexOption.IGNORE_CASE)
         return regex.containsMatchIn(deviceName)
     }
