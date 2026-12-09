@@ -386,16 +386,10 @@ class UiViewModel(
         batteryVoltage: Float,
     ) {
         try {
-            // Talleta nimi talteen, koska sitä ei ole timerin datassa
-            val name = _uiState.value.timerData.modelName
-            val currentModelId = _uiState.value.timerData.modelId
-
             // Use the factory function to create the TimerData object
             val parsedData = TimerData.fromPacket(packetBytes)
             val newTimerData = parsedData.copy(
-                batteryVoltage = batteryVoltage,
-                // Restore name only if it's the same physical model (ID matches)
-                modelName = if (currentModelId == parsedData.modelId) name else parsedData.modelName
+                batteryVoltage = batteryVoltage
             )
 
             Log.i("UiViewModel", "Updated data: $newTimerData")
