@@ -188,7 +188,7 @@ data class TimerData(
                 modelSet = getInt16From2AsciiString(12).let { if (it in 0..9) it else 0 },
                 batteryType = getInt16From2AsciiString(11).let { if (it == BATTERY_TYPE_2S || it == BATTERY_TYPE_3S) it else BATTERY_TYPE_3S },
 
-                numberOfDataRows = minOf(getFirstRowWithD(), MAX_TIMER_DATA_ROWS),
+                numberOfDataRows = minOf(getFirstRowWithD(), MAX_TIMER_DATA_ROWS).coerceIn(1, 16),
 
                 // timer näytön pääarvot, 2 + 16 riviä
                 timeValues = timeValues,

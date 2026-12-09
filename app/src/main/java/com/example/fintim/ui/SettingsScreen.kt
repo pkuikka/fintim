@@ -37,6 +37,7 @@ import com.example.fintim.data.BATTERY_TYPE_2S
 import com.example.fintim.data.BATTERY_TYPE_3S
 import com.example.fintim.R
 import com.example.fintim.data.MAX_DATA_SETS
+import com.example.fintim.data.MAX_TIMER_DATA_ROWS
 import com.example.fintim.data.TimerData
 import java.util.Locale
 
@@ -68,7 +69,9 @@ fun SettingsScreen(
             "Number of data lines",
             "${uiState.timerData.numberOfDataRows}",
             onDoneAction = { newValue ->
-                onUpdateTimerData { copy(numberOfDataRows = newValue.toIntOrNull() ?: 0) }
+                val parsed = newValue.toIntOrNull() ?: uiState.timerData.numberOfDataRows
+                val clamped = parsed.coerceIn(1, MAX_TIMER_DATA_ROWS)
+                onUpdateTimerData { copy(numberOfDataRows = clamped) }
             }
         )
         RowWithText("Maximum data lines ${uiState.timerData.maxDataRows}")
