@@ -415,8 +415,8 @@ data class TimerDataSetsWrapper(
 // arvoksi hävittää tietos
 
     ;Muut
-    ;	        equ		0x100	0	;Timerin version
-    ;	        equ		0x101	1	;Timerin tyyppi 1 = F1Q, 2 = F1B ja 3 = F1A
+    ;	        equ		0x100	0	;Timerin version 1 = Serial BT, 2 = BLE / Timerin tyyppi 1 = F1Q, 2 = F1B ja 3 = F1A
+    ;	        equ		0x101	1	;Varalla
     S1S2KaTs	equ		0x102	2	;Serv1/Serv2 käännetty toimisuunta
     S3S4KaTs	equ		0x103	3	;Serv3/Serv4 käännetty toimisuunta
     S5VaKaTs	equ		0x104	4	;Serv5/Vara  käännetty toimisuunta
