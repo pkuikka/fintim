@@ -36,7 +36,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.lang.Thread.sleep
-import java.nio.charset.StandardCharsets
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -622,13 +621,13 @@ class BtCommunication(private val context: Context) {
         var retryCount = 0
 
         fun getInt16From4AsciiString(index: Int, packetBytes: ByteArray): Int {
-            val asciiString = String(packetBytes, StandardCharsets.US_ASCII)
+            val asciiString = String(packetBytes, Charsets.ISO_8859_1)
             val asciiIndex = index * 2
             return asciiString.substring(asciiIndex, asciiIndex + 4).toInt(16)
         }
 
         fun getInt16From2AsciiString(index: Int, packetBytes: ByteArray): Int {
-            val asciiString = String(packetBytes, StandardCharsets.US_ASCII)
+            val asciiString = String(packetBytes, Charsets.ISO_8859_1)
             val asciiIndex = index * 2
             return asciiString.substring(asciiIndex, asciiIndex + 2).toInt(16)
         }

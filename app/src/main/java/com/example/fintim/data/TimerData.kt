@@ -13,7 +13,6 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import java.nio.charset.StandardCharsets
 import kotlin.Int
 
 const val MAX_TIMER_DATA_ROWS = 16
@@ -137,8 +136,8 @@ data class TimerData(
             // Varmista, että data on 512 kokoinen
             require(packetBytes.size == 512) { "Packet must be 512 bytes long." }
 
-            // Muuta ascii muotoon
-            val asciiString = String(packetBytes, StandardCharsets.US_ASCII)
+            // Muuta ascii / latin1 muotoon
+            val asciiString = String(packetBytes, Charsets.ISO_8859_1)
             Log.i("UiViewModel", "Ascii 512 data: $asciiString")
 
             // huomio: index on tässä suoraan 512 kokoinen eli paikka pitää olla *2
@@ -182,7 +181,7 @@ data class TimerData(
                         val asciiIndex = i * 2
                         asciiString.substring(asciiIndex, asciiIndex + 2).toInt(16).toByte()
                     }.toByteArray()
-                    val decoded = modelNameBytes.toString(Charsets.US_ASCII).trimEnd('\u0000').trim()
+                    val decoded = modelNameBytes.toString(Charsets.ISO_8859_1).trimEnd('\u0000').trim()
                     decoded.ifBlank { "Default Name" }
                 },
                 modelSet = getInt16From2AsciiString(12).let { if (it in 0..9) it else 0 },
@@ -354,7 +353,7 @@ data class TimerData(
         }
 
         // nimi kirjoitetaan alkuperäisille riveille 13 - 15 (paikat 191-215)
-        val nameBytes = modelName.take(24).toByteArray(Charsets.US_ASCII)
+        val nameBytes = modelName.take(24).toByteArray(Charsets.ISO_8859_1)
         for (i in 191..215) {
             val byteIndex = i - 191
             val charValue = if (byteIndex < nameBytes.size) nameBytes[byteIndex].toInt() and 0xFF else 0
