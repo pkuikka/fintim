@@ -177,7 +177,14 @@ data class TimerData(
                 timerVersion = getInt16From4AsciiString(0).toString(),
                 modelType = getInt16From2AsciiString(1).let { if (it == TIMER_TYPE_F1Q || it == TIMER_TYPE_F1B || it == TIMER_TYPE_F1A) it else TIMER_TYPE_F1Q },
                 modelId = getInt16From4AsciiString(13),
-                modelName = getInt16From4AsciiString(13).toString(),  // laitetaan ID aina nimeksi
+                modelName = run {
+                    val modelNameBytes = (191..215).map { i ->
+                        val asciiIndex = i * 2
+                        asciiString.substring(asciiIndex, asciiIndex + 2).toInt(16).toByte()
+                    }.toByteArray()
+                    val decoded = modelNameBytes.toString(Charsets.US_ASCII).trimEnd('\u0000').trim()
+                    decoded.ifBlank { "Default Name" }
+                },
                 modelSet = getInt16From2AsciiString(12).let { if (it in 0..9) it else 0 },
                 batteryType = getInt16From2AsciiString(11).let { if (it == BATTERY_TYPE_2S || it == BATTERY_TYPE_3S) it else BATTERY_TYPE_3S },
 
@@ -344,6 +351,14 @@ data class TimerData(
             set4toAscii(100 + i * 8, servo3Values[i])
             set4toAscii(102 + i * 8, servo4Values[i])
             set1toAscii(15 * 2 + i, stepValues[i])
+        }
+
+        // nimi kirjoitetaan alkuperäisille riveille 13 - 15 (paikat 191-215)
+        val nameBytes = modelName.take(24).toByteArray(Charsets.US_ASCII)
+        for (i in 191..215) {
+            val byteIndex = i - 191
+            val charValue = if (byteIndex < nameBytes.size) nameBytes[byteIndex].toInt() and 0xFF else 0
+            set2toAscii(i, charValue)
         }
 
         //servoTrimPosition = listOf(36, 37, 38, 39).map { getInt16From4AsciiString(it) }, //servo trimmi arvot

@@ -46,7 +46,8 @@ fun CommonField(
     textStyle: TextStyle = typography.bodySmall,
     width: (Dp) = 68.dp,
     height: (Dp) = 48.dp,
-    keyboardType: KeyboardType = KeyboardType.Number
+    keyboardType: KeyboardType = KeyboardType.Number,
+    maxLength: Int = Int.MAX_VALUE
 ) {
     var text by remember { mutableStateOf(value) }
 
@@ -66,8 +67,9 @@ fun CommonField(
         },
         value = text,
         onValueChange = { newText ->
-            // Only update the local state while the user is typing
-            text = newText
+            if (newText.length <= maxLength) {
+                text = newText
+            }
         },
         singleLine = true,
         textStyle = textStyle,

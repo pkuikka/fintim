@@ -358,7 +358,8 @@ fun ModelStatusBar(
                 textStyle = MaterialTheme.typography.titleMedium,
                 keyboardType = KeyboardType.Text,
                 modifier = Modifier.weight(1f),
-                height = 68.dp
+                height = 68.dp,
+                maxLength = 24
             )
 
             CommonField(
@@ -422,7 +423,6 @@ fun ModelStatusBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TabLayout(
     uiState: UiState,
