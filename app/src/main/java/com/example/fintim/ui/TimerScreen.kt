@@ -152,7 +152,7 @@ fun TimerScreen(
                     for (colIndex in 0 until 6) {
                         val index = rowIndex * 6 + colIndex
                         val cellModifier = when (colIndex) {
-                            0 -> Modifier.width(80.dp) // Wider column 1
+                            0 -> Modifier.width(70.dp) // Wider column 1
                             1 -> Modifier.width(75.dp) // Wider column 2
                             else -> Modifier.weight(1f) // Remaining columns share space
                         }
