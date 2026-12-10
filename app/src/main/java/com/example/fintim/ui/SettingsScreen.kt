@@ -11,7 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -34,9 +34,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.fintim.R
 import com.example.fintim.data.BATTERY_TYPE_2S
 import com.example.fintim.data.BATTERY_TYPE_3S
-import com.example.fintim.R
 import com.example.fintim.data.MAX_DATA_SETS
 import com.example.fintim.data.MAX_TIMER_DATA_ROWS
 import com.example.fintim.data.TimerData
@@ -51,7 +51,6 @@ fun modelTypeAsString(modelType: Int): String {
     return "Unknown"
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     uiState: UiState,
@@ -113,7 +112,7 @@ fun SettingsScreen(
                     expanded = isExpanded,
                     onDismissRequest = { isExpanded = false }
                 ) {
-                    listOf("2S" to BATTERY_TYPE_2S, "3S" to BATTERY_TYPE_3S).forEach { (label, optionVal) ->
+                    listOf("2S" to BATTERY_TYPE_2S, "3S" to BATTERY_TYPE_3S).forEach { [label, optionVal] ->
                         DropdownMenuItem(
                             text = {
                                 Text(
