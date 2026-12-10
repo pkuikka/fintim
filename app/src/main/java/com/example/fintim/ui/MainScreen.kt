@@ -61,6 +61,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -386,7 +387,7 @@ fun ModelStatusBar(
                     onValueChange = {}, // onValueChange is not needed for a read-only dropdown
                     readOnly = true,
                     label = { Text("Set") },
-                    textStyle = MaterialTheme.typography.bodySmall,
+                    textStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = isSetExpanded)
                     },
@@ -406,8 +407,8 @@ fun ModelStatusBar(
                             text = { 
                                 Text(
                                     text = "$selectionIndex ${uiState.timerData.setNames[selectionIndex]}",
-                                    style = MaterialTheme.typography.bodySmall
-                                ) 
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+                                )
                             },
                             onClick = {
                                 // When an item is clicked, update the state
@@ -709,17 +710,17 @@ fun BottomButtonsPanel(
                 onClick = onReadClick,
                 enabled = isReadButtonEnabled
             ) {
-                Text(text = stringResource(R.string.button_read), fontSize = 16.sp)
+                Text(text = stringResource(R.string.button_read), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
 
 
             // Write Button
-            OutlinedButton(onClick = {
+            Button(onClick = {
                 // force focus cleaning, so that last edit on grid is noticed
                 focusManager.clearFocus()
                 onWriteClick()
             }) {
-                Text(text = stringResource(R.string.button_write), fontSize = 16.sp)
+                Text(text = stringResource(R.string.button_write), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
 
         }
@@ -730,7 +731,7 @@ fun BottomButtonsPanel(
             modifier = Modifier.fillMaxWidth(),
         ) {
             OutlinedButton(onClick = onOpenClick) {
-                Text(text = stringResource(R.string.button_open), fontSize = 14.sp)
+                Text(text = stringResource(R.string.button_open), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
             OutlinedButton(
                 onClick = {
@@ -739,10 +740,10 @@ fun BottomButtonsPanel(
                     onSaveClick()
                 })
             {
-                Text(text = stringResource(R.string.button_save), fontSize = 14.sp)
+                Text(text = stringResource(R.string.button_save), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
             OutlinedButton(onClick = onDeleteClick) {
-                Text(text = stringResource(R.string.button_delete), fontSize = 14.sp)
+                Text(text = stringResource(R.string.button_delete), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

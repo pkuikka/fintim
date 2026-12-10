@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -97,7 +98,7 @@ fun SettingsScreen(
                     value = if (uiState.timerData.batteryType == BATTERY_TYPE_2S) "2S" else "3S",
                     onValueChange = {},
                     readOnly = true,
-                    textStyle = typography.bodySmall,
+                    textStyle = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded)
                     },
@@ -140,7 +141,7 @@ fun SettingsScreen(
             if (uiState.timerData.batteryType == BATTERY_TYPE_2S) {
                 Text(
                     text = "2S voltage divisor",
-                    style = typography.bodyMedium
+                    style = typography.bodySmall
                 )
                 CommonField(
                     value = uiState.tempS2BatteryVoltageDivisor.toString(),
@@ -151,7 +152,7 @@ fun SettingsScreen(
                 )
                 Text(
                     text = "gives ${String.format(Locale.US, "%.3f", uiState.timerData.batteryVoltage)}V",
-                    style = typography.bodyMedium
+                    style = typography.bodySmall
                 )
             }
         }
@@ -188,13 +189,15 @@ fun SettingsScreen(
                     value = destinationSet?.toString() ?: "", // Show selected value or empty
                     onValueChange = {}, // onValueChange is not needed for a read-only dropdown
                     readOnly = true,
-                    textStyle = typography.bodySmall,
+                    textStyle = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = isSetExpanded)
                     },
                     singleLine = true,
                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                    modifier = Modifier
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                        .height(48.dp)
                 )
 
                 // This is the actual dropdown menu with the list of items
@@ -236,7 +239,7 @@ fun SettingsScreen(
                 // Enable the button only when a destination has been selected
                 enabled = destinationSet != null
             ) {
-                Text(text = stringResource(R.string.button_copy), fontSize = 16.sp)
+                Text(text = stringResource(R.string.button_copy), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -263,13 +266,15 @@ fun SettingsScreen(
                     value = nameDestinationSet.toString(),
                     onValueChange = {}, // onValueChange is not needed for a read-only dropdown
                     readOnly = true,
-                    textStyle = typography.bodySmall,
+                    textStyle = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = isSetExpanded)
                     },
                     singleLine = true,
                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                    modifier = Modifier
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                        .height(48.dp)
                 )
 
                 // This is the actual dropdown menu with the list of items

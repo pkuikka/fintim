@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
@@ -43,7 +44,7 @@ fun CommonField(
     onDoneAction: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "",
-    textStyle: TextStyle = typography.bodySmall,
+    textStyle: TextStyle = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
     width: (Dp) = 68.dp,
     height: (Dp) = 48.dp,
     keyboardType: KeyboardType = KeyboardType.Number,
@@ -84,7 +85,7 @@ fun CommonField(
             }
         ),
         modifier = modifier
-            .padding(1.dp)
+            .padding(0.dp)
             .height(height)
             .width(width)
             .onFocusChanged { focusState ->

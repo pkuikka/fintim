@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 
@@ -260,7 +261,7 @@ fun TimerGridCell(
         OutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(1.dp)
+                .padding(0.dp)
                 .height(48.dp)
                 .onFocusChanged { focusState ->
                     if (focusState.isFocused) {
@@ -296,7 +297,9 @@ fun TimerGridCell(
             },
             isError = isError,
             singleLine = true,
-            textStyle = MaterialTheme.typography.bodySmall,
+            textStyle = MaterialTheme.typography.bodySmall.copy(
+                fontWeight = FontWeight.Bold
+            ),
             readOnly = (index < 6) || (colIndex == 0),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
