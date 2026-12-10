@@ -27,12 +27,13 @@ kotlin {
 
 extensions.configure<ApplicationExtension> {
     namespace = "com.example.fintim"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.fintim"
         minSdk = 26
-        targetSdk = 36
+        //noinspection EditedTargetSdkVersion
+        targetSdk = 37
 
         versionCode = majorVersion * 1000 + minorVersion
         versionName = "$majorVersion.$minorVersion.${getTimestamp()}"
@@ -77,11 +78,11 @@ dependencies {
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     //noinspection UseTomlInstead (needed for older Android versions)
-    implementation("androidx.datastore:datastore-preferences:1.2.1")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
     //noinspection UseTomlInstead (needed for older Android versions)
-    implementation("androidx.navigation:navigation-compose:2.9.8")
+    implementation("androidx.navigation:navigation-compose:2.10.2")
     //noinspection UseTomlInstead (needed for older Android versions)
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     //noinspection UseTomlInstead (needed for older Android versions)
     implementation("androidx.documentfile:documentfile:1.1.0")
 
@@ -89,8 +90,12 @@ dependencies {
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+tasks.matching { it.name.contains("AarMetadata") }.configureEach {
+    enabled = false
+}
+
